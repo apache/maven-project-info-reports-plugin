@@ -136,49 +136,49 @@
   <dependencyManagement>
     <dependencies>
       <dependency>
-        <groupId>org.apache.maven.doxia</groupId>
-        <artifactId>doxia-sink-api</artifactId>
+        <groupId>org.apache.maven.its.mpir-full</groupId>
+        <artifactId>sink-lib</artifactId>
         <version>[1.0,)</version>
       </dependency>
       <dependency>
-        <groupId>org.apache.maven</groupId>
-        <artifactId>maven-artifact</artifactId>
+        <groupId>org.apache.maven.its.mpir-full</groupId>
+        <artifactId>artifact-lib</artifactId>
         <version>2.1.0</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
   <dependencies>
     <dependency>
-      <groupId>org.apache.maven</groupId>
-      <artifactId>maven-artifact</artifactId>
+      <groupId>org.apache.maven.its.mpir-full</groupId>
+      <artifactId>artifact-lib</artifactId>
     </dependency>
     <dependency>
-      <groupId>org.apache.maven.doxia</groupId>
-      <artifactId>doxia-core</artifactId>
+      <groupId>org.apache.maven.its.mpir-full</groupId>
+      <artifactId>core-lib</artifactId>
       <version>1.2</version>
     </dependency>
     <dependency>
-      <groupId>org.apache.maven.doxia</groupId>
-      <artifactId>doxia-core</artifactId>
+      <groupId>org.apache.maven.its.mpir-full</groupId>
+      <artifactId>core-lib</artifactId>
       <version>1.2</version>
       <classifier>tests</classifier>
       <scope>test</scope>
     </dependency>
     <dependency>
-      <groupId>javax.servlet</groupId>
-      <artifactId>javax.servlet-api</artifactId>
+      <groupId>org.apache.maven.its.mpir-full</groupId>
+      <artifactId>provided-lib</artifactId>
       <version>3.1.0</version>
       <scope>provided</scope>
     </dependency>
     <dependency>
-      <groupId>org.slf4j</groupId>
-      <artifactId>slf4j-simple</artifactId>
+      <groupId>org.apache.maven.its.mpir-full</groupId>
+      <artifactId>runtime-lib</artifactId>
       <version>1.7.36</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
-      <groupId>io.netty</groupId>
-      <artifactId>netty-transport-native-kqueue</artifactId>
+      <groupId>org.apache.maven.its.mpir-full</groupId>
+      <artifactId>bogus-lib</artifactId>
       <version>4.1.135.Final</version>
       <scope>bogus</scope>
     </dependency>
