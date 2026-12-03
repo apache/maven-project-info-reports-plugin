@@ -96,7 +96,7 @@ assert content.contains( "mail list intro text foo" ) : "sv/mailing-lists.html d
 
 File dependencies = new File( siteDir, "dependencies.html")
 content = dependencies.getText( 'UTF-8' )
-assert content.contains( "doxia-core-1.2.jar" ) : "dependencies.html doesn't contain doxia-core-1.2.jar"
+assert content.contains( "core-lib-1.2.jar" ) : "dependencies.html doesn't contain core-lib-1.2.jar"
 
 // MPIR #687: tree details use <details>/<summary>, no images or JavaScript
 assert content.contains( "<details><summary>" ) && content.contains( "</details>" ) : "dependencies.html doesn't contain <details><summary> for the dependency tree"
@@ -105,7 +105,7 @@ assert !( content.contains( "toggleDependencyDetails" ) || content.contains( "ic
 // MPIR-216: dependency with range
 File dependencyMgmt = new File( siteDir, "dependency-management.html")
 content = dependencyMgmt.getText( 'UTF-8' )
-assert content.contains( "https://maven.apache.org/doxia/doxia/doxia-sink-api/" ) : "MPIR-216: dependency-management doesn't contain doxia-sink-api url https://maven.apache.org/doxia/doxia/doxia-sink-api/"
+assert content.contains( "https://mpir-full.example.org/sink-lib/" ) : "MPIR-216: dependency-management doesn't contain sink-lib url https://mpir-full.example.org/sink-lib/"
 
 File dependencyConvergence = new File( siteDir, "dependency-convergence.html")
 content = dependencyConvergence.getText( 'UTF-8' )
