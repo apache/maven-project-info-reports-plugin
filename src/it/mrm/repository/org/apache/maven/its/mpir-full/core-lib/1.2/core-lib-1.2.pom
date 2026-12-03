@@ -28,5 +28,10 @@ under the License.
       <artifactId>common-lib</artifactId>
       <version>2.0.5</version>
     </dependency>
+    <dependency>
+      <groupId>org.apache.maven.its.mpir-full</groupId>
+      <artifactId>sink-lib</artifactId>
+      <version>1.0</version>
+    </dependency>
   </dependencies>
 </project>
