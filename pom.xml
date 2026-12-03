@@ -478,6 +478,11 @@ under the License.
               <goals>
                 <goal>site</goal>
               </goals>
+              <!-- the site plugin and its Doxia stack are what the site ITs execute: resolve them once into the
+                   cached repository, so the ITs' local repository is filled from there instead of Central -->
+              <extraArtifacts>
+                <extraArtifact>org.apache.maven.plugins:maven-site-plugin:${version.maven-site-plugin}</extraArtifact>
+              </extraArtifacts>
             </configuration>
           </plugin>
           <plugin>
