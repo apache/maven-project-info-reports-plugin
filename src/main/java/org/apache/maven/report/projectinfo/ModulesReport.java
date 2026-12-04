@@ -26,7 +26,6 @@ import java.net.MalformedURLException;
 import java.util.List;
 import java.util.Locale;
 
-import org.apache.maven.artifact.repository.ArtifactRepository;
 import org.apache.maven.doxia.sink.Sink;
 import org.apache.maven.doxia.tools.SiteTool;
 import org.apache.maven.model.DistributionManagement;
@@ -78,7 +77,6 @@ public class ModulesReport extends AbstractProjectInfoReport {
                         getReactorProjects(),
                         projectBuilder,
                         getSession().getProjectBuildingRequest(),
-                        getSession().getLocalRepository(),
                         getI18N(locale),
                         locale,
                         getLog(),
@@ -127,8 +125,6 @@ public class ModulesReport extends AbstractProjectInfoReport {
 
         protected ProjectBuildingRequest buildingRequest;
 
-        protected ArtifactRepository localRepository;
-
         protected SiteTool siteTool;
 
         ModulesRenderer(
@@ -137,7 +133,6 @@ public class ModulesReport extends AbstractProjectInfoReport {
                 List<MavenProject> reactorProjects,
                 ProjectBuilder projectBuilder,
                 ProjectBuildingRequest buildingRequest,
-                ArtifactRepository localRepository,
                 I18N i18n,
                 Locale locale,
                 Log log,
@@ -148,7 +143,6 @@ public class ModulesReport extends AbstractProjectInfoReport {
             this.reactorProjects = reactorProjects;
             this.projectBuilder = projectBuilder;
             this.buildingRequest = buildingRequest;
-            this.localRepository = localRepository;
             this.siteTool = siteTool;
             this.log = log;
         }
@@ -185,7 +179,6 @@ public class ModulesReport extends AbstractProjectInfoReport {
             final String baseUrl = getDistMgmntSiteUrl(project);
 
             ProjectBuildingRequest buildingRequest = new DefaultProjectBuildingRequest(this.buildingRequest);
-            buildingRequest.setLocalRepository(localRepository);
             buildingRequest.setProcessPlugins(false);
 
             for (String module : modules) {

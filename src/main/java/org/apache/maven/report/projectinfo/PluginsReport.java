@@ -21,6 +21,7 @@ package org.apache.maven.report.projectinfo;
 import javax.inject.Inject;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -34,6 +35,7 @@ import org.apache.maven.artifact.versioning.VersionRange;
 import org.apache.maven.doxia.sink.Sink;
 import org.apache.maven.model.Plugin;
 import org.apache.maven.model.ReportPlugin;
+import org.apache.maven.model.Reporting;
 import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.ResolutionScope;
@@ -74,11 +76,15 @@ public class PluginsReport extends AbstractProjectInfoReport {
     public boolean canGenerateReport() throws MavenReportException {
         boolean result = super.canGenerateReport();
         if (result && skipEmptyReport) {
-            result = !isEmpty(getProject().getBuildPlugins())
-                    || !isEmpty(getProject().getReportPlugins());
+            result = !isEmpty(getProject().getBuildPlugins()) || !isEmpty(getReportPlugins(getProject()));
         }
 
         return result;
+    }
+
+    private static List<ReportPlugin> getReportPlugins(MavenProject mavenProject) {
+        Reporting reporting = mavenProject.getModel().getReporting();
+        return reporting == null ? Collections.emptyList() : reporting.getPlugins();
     }
 
     @Override
@@ -91,7 +97,7 @@ public class PluginsReport extends AbstractProjectInfoReport {
                 locale,
                 getI18N(locale),
                 project.getBuildPlugins(),
-                project.getReportPlugins(),
+                getReportPlugins(project),
                 project,
                 projectBuilder,
                 artifactHandler,
