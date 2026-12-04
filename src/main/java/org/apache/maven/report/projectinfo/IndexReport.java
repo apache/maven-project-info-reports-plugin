@@ -23,7 +23,6 @@ import javax.inject.Inject;
 import java.util.List;
 import java.util.Locale;
 
-import org.apache.maven.artifact.repository.ArtifactRepository;
 import org.apache.maven.doxia.sink.Sink;
 import org.apache.maven.doxia.tools.SiteTool;
 import org.apache.maven.plugin.logging.Log;
@@ -76,7 +75,6 @@ public class IndexReport extends AbstractProjectInfoReport {
                 getReactorProjects(),
                 projectBuilder,
                 getSession().getProjectBuildingRequest(),
-                getSession().getLocalRepository(),
                 getName(locale),
                 getDescription(locale),
                 getSink(),
@@ -129,7 +127,6 @@ public class IndexReport extends AbstractProjectInfoReport {
                 List<MavenProject> reactorProjects,
                 ProjectBuilder projectBuilder,
                 ProjectBuildingRequest buildingRequest,
-                ArtifactRepository localRepository,
                 String title,
                 String description,
                 Sink sink,
@@ -137,17 +134,7 @@ public class IndexReport extends AbstractProjectInfoReport {
                 Locale locale,
                 Log log,
                 SiteTool siteTool) {
-            super(
-                    sink,
-                    project,
-                    reactorProjects,
-                    projectBuilder,
-                    buildingRequest,
-                    localRepository,
-                    i18n,
-                    locale,
-                    log,
-                    siteTool);
+            super(sink, project, reactorProjects, projectBuilder, buildingRequest, i18n, locale, log, siteTool);
 
             this.title = title;
 
