@@ -378,7 +378,6 @@ under the License.
           <configuration>
             <keystore>${project.basedir}/target/jetty.jks</keystore>
             <dname>cn=jetty, ou=jetty, L=Unknown, ST=Unknown, o=Apache, c=Unknown</dname>
-            <keypass>apache</keypass>
             <storepass>apache</storepass>
             <alias>apache</alias>
             <validity>365</validity>
