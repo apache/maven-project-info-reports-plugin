@@ -19,6 +19,8 @@
 package org.apache.maven.report.projectinfo;
 
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 
 import com.meterware.httpunit.GetMethodWebRequest;
 import com.meterware.httpunit.TextBlock;
@@ -28,10 +30,12 @@ import com.meterware.httpunit.WebResponse;
 import org.apache.maven.api.plugin.testing.Basedir;
 import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.apache.maven.api.plugin.testing.MojoTest;
+import org.apache.maven.project.MavenProject;
 import org.junit.jupiter.api.Test;
 
 import static org.apache.maven.api.plugin.testing.MojoExtension.getTestFile;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -79,5 +83,22 @@ class IndexReportTest extends AbstractProjectInfoTest {
         TextBlock[] textBlocks = response.getTextBlocks();
         assertEquals(getString("report.index.title") + " " + mavenProject.getName(), textBlocks[1].getText());
         assertEquals(getString("report.index.nodescription"), textBlocks[2].getText());
+        assertFalse(response.getText().contains(getString("report.index.parent")));
+    }
+
+    @Test
+    @InjectMojo(goal = "index", pom = "index-plugin-config.xml")
+    void linksTheSiteOfAParentOutsideTheReactor(IndexReport mojo) throws Exception {
+        readMavenProjectModel(mavenProject, "index-plugin-config.xml");
+        MavenProject parent = new MavenProject();
+        parent.setName("The Parent");
+        parent.setUrl("https://parent.example.org/");
+        mavenProject.setParent(parent);
+        mojo.execute();
+
+        String report = new String(
+                Files.readAllBytes(getTestFile("target/index/index.html").toPath()), StandardCharsets.UTF_8);
+        assertTrue(report.contains(getString("report.index.parent") + ": <a"), report);
+        assertTrue(report.contains("href=\"https://parent.example.org/\">The Parent</a>"), report);
     }
 }

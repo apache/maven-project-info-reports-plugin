@@ -146,11 +146,36 @@ public class IndexReport extends AbstractProjectInfoReport {
             return modules ? super.getTitle() : title;
         }
 
+        /**
+         * Links the parent's site: relative when the parent is built in this reactor, its own URL otherwise.
+         */
+        private void renderParentLink() {
+            MavenProject parent = project.getParent();
+            if (parent == null) {
+                return;
+            }
+            String name = parent.getName() == null ? parent.getArtifactId() : parent.getName();
+            String href = reactorProjects != null && reactorProjects.contains(parent)
+                    ? getRelativeLink(getDistMgmntSiteUrl(project), getDistMgmntSiteUrl(parent), "..")
+                    : parent.getUrl();
+
+            sink.paragraph();
+            text(getI18nString("index", "parent") + ": ");
+            if (href == null || href.isEmpty()) {
+                text(name);
+            } else {
+                link(href, name);
+            }
+            sink.paragraph_();
+        }
+
         @Override
         protected void renderBody() {
             startSection(title.trim() + " " + project.getName());
 
             paragraph(description);
+
+            renderParentLink();
 
             if (!project.getModel().getModules().isEmpty()) {
                 modules = true;

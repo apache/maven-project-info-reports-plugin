@@ -32,3 +32,7 @@ assert !new File(basedir, 'dep/target/site/scm.html').exists()
 // no module declares <dependencyManagement>: only the root shows the (inherited) one
 assert new File(basedir, 'target/site/dependency-management.html').isFile()
 assert !new File(basedir, 'main/target/site/dependency-management.html').exists()
+
+// "About" links the parent: its own site URL when outside the reactor, the module site relatively when inside
+assert new File(basedir, 'target/site/index.html').text.contains('href="https://www.apache.org/">The Apache Software Foundation</a>')
+assert new File(basedir, 'main/target/site/index.html').text.contains('Parent Project: <a href="../index.html">MPIR IT test for multi-module reports</a>')

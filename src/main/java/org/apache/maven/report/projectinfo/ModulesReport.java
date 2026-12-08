@@ -243,7 +243,7 @@ public class ModulesReport extends AbstractProjectInfoReport {
          * @param project not null
          * @return could be null
          */
-        private static String getDistMgmntSiteUrl(MavenProject project) {
+        static String getDistMgmntSiteUrl(MavenProject project) {
             return getDistMgmntSiteUrl(project.getDistributionManagement());
         }
 
@@ -270,7 +270,7 @@ public class ModulesReport extends AbstractProjectInfoReport {
         }
 
         // adapted from DefaultSiteTool#appendMenuItem
-        private String getRelativeLink(String baseUrl, String href, String defaultHref) {
+        String getRelativeLink(String baseUrl, String href, String defaultHref) {
             String selectedHref = href;
 
             if (selectedHref == null) {
