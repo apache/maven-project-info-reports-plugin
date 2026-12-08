@@ -52,7 +52,7 @@ public class IssueManagementReport extends AbstractProjectInfoReport {
     public boolean canGenerateReport() throws MavenReportException {
         boolean result = super.canGenerateReport();
         if (result && skipEmptyReport) {
-            result = getProject().getModel().getIssueManagement() != null;
+            result = getDeclaringModel().getIssueManagement() != null;
         }
 
         return result;

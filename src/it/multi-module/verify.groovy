@@ -23,3 +23,8 @@ File mainDependencies = new File(basedir, 'main/target/site/dependencies.html')
 // not dep/target/classes from current build (site phase)
 assert !mainDependencies.text.contains('<td style="text-align: left;">dep/target/classes</td>')
 assert mainDependencies.text.contains('<td style="text-align: left;">dep-1.0-SNAPSHOT.jar</td>')
+
+// <scm> is declared in the root POM only: the root gets the page, the modules that just inherit it do not
+assert new File(basedir, 'target/site/scm.html').isFile()
+assert !new File(basedir, 'main/target/site/scm.html').exists()
+assert !new File(basedir, 'dep/target/site/scm.html').exists()

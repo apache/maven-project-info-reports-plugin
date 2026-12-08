@@ -34,7 +34,7 @@ import org.codehaus.plexus.i18n.I18N;
 import org.eclipse.aether.RepositorySystem;
 
 /**
- * Generates the Project Index report.
+ * Generates the "About" page: project description, modules, summary and Maven coordinates.
  *
  * @author <a href="mailto:brett@apache.org">Brett Porter </a>
  * @author <a href="mailto:vincent.siveton@gmail.com">Vincent Siveton </a>
@@ -158,6 +158,18 @@ public class IndexReport extends AbstractProjectInfoReport {
             }
 
             endSection();
+
+            // the former "summary" and "dependency-info" pages, as sections of this one
+            new SummaryReport.ProjectSummaryRenderer(sink, project, i18n, locale).renderBody();
+            new DependencyInformationReport.DependencyInformationRenderer(
+                            sink,
+                            i18n,
+                            locale,
+                            project.getGroupId(),
+                            project.getArtifactId(),
+                            project.getVersion(),
+                            project.getPackaging())
+                    .renderBody();
         }
     }
 }
