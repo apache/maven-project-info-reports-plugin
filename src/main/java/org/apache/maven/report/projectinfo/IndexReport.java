@@ -20,6 +20,7 @@ package org.apache.maven.report.projectinfo;
 
 import javax.inject.Inject;
 
+import java.io.File;
 import java.util.List;
 import java.util.Locale;
 
@@ -35,6 +36,7 @@ import org.eclipse.aether.RepositorySystem;
 
 /**
  * Generates the "About" page: project description, modules, summary and Maven coordinates.
+ * It is written to {@code index.html}, or to {@code about.html} when the site sources have their own index page.
  *
  * @author <a href="mailto:brett@apache.org">Brett Porter </a>
  * @author <a href="mailto:vincent.siveton@gmail.com">Vincent Siveton </a>
@@ -100,7 +102,27 @@ public class IndexReport extends AbstractProjectInfoReport {
      */
     @Override
     public String getOutputPath() {
-        return "index";
+        return hasOwnIndexPage() ? "about" : "index";
+    }
+
+    /**
+     * A hand-written index page in the site sources takes {@code index.html}: "About" must not collide with it.
+     * shortcut: checks the default locale only (not {@code src/site/<locale>/} nor generated-site), extend if needed.
+     */
+    private boolean hasOwnIndexPage() {
+        File[] dirs = siteDirectory == null ? null : siteDirectory.listFiles(File::isDirectory);
+        if (dirs == null) {
+            return false;
+        }
+        for (File dir : dirs) {
+            String[] index = "resources".equals(dir.getName())
+                    ? dir.list((d, name) -> name.equals("index.html"))
+                    : dir.list((d, name) -> name.startsWith("index."));
+            if (index != null && index.length > 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

@@ -21,6 +21,7 @@ package org.apache.maven.report.projectinfo;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 
 import com.meterware.httpunit.GetMethodWebRequest;
 import com.meterware.httpunit.TextBlock;
@@ -32,8 +33,10 @@ import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.apache.maven.api.plugin.testing.MojoTest;
 import org.apache.maven.project.MavenProject;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.apache.maven.api.plugin.testing.MojoExtension.getTestFile;
+import static org.apache.maven.api.plugin.testing.MojoExtension.setVariableValueToObject;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -100,5 +103,18 @@ class IndexReportTest extends AbstractProjectInfoTest {
                 Files.readAllBytes(getTestFile("target/index/index.html").toPath()), StandardCharsets.UTF_8);
         assertTrue(report.contains(getString("report.index.parent") + ": <a"), report);
         assertTrue(report.contains("href=\"https://parent.example.org/\">The Parent</a>"), report);
+    }
+
+    @Test
+    @InjectMojo(goal = "index", pom = "index-plugin-config.xml")
+    void movesAsideForAHandWrittenIndexPage(IndexReport mojo, @TempDir Path site) throws Exception {
+        setVariableValueToObject(mojo, "siteDirectory", site.toFile());
+        Files.createDirectories(site.resolve("resources/css"));
+        Files.createFile(site.resolve("resources/css/index.css"));
+        assertEquals("index", mojo.getOutputPath());
+
+        Files.createDirectories(site.resolve("markdown"));
+        Files.createFile(site.resolve("markdown/index.md"));
+        assertEquals("about", mojo.getOutputPath());
     }
 }

@@ -36,3 +36,8 @@ assert !new File(basedir, 'main/target/site/dependency-management.html').exists(
 // "About" links the parent: its own site URL when outside the reactor, the module site relatively when inside
 assert new File(basedir, 'target/site/index.html').text.contains('href="https://www.apache.org/">The Apache Software Foundation</a>')
 assert new File(basedir, 'main/target/site/index.html').text.contains('Parent Project: <a href="../index.html">MPIR IT test for multi-module reports</a>')
+
+// dep has its own index.md: it keeps index.html, "About" moves to about.html
+assert new File(basedir, 'dep/target/site/index.html').text.contains('Hand-written Home')
+assert new File(basedir, 'dep/target/site/about.html').text.contains('Maven Coordinates')
+assert !new File(basedir, 'main/target/site/about.html').exists()
