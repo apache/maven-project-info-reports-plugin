@@ -28,3 +28,7 @@ assert mainDependencies.text.contains('<td style="text-align: left;">dep-1.0-SNA
 assert new File(basedir, 'target/site/scm.html').isFile()
 assert !new File(basedir, 'main/target/site/scm.html').exists()
 assert !new File(basedir, 'dep/target/site/scm.html').exists()
+
+// no module declares <dependencyManagement>: only the root shows the (inherited) one
+assert new File(basedir, 'target/site/dependency-management.html').isFile()
+assert !new File(basedir, 'main/target/site/dependency-management.html').exists()
