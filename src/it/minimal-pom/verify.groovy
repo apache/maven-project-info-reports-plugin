@@ -20,9 +20,11 @@
 File siteDir = new File(basedir, "target/site")
 assert siteDir.isDirectory() : "Site directory not existent: " + siteDir
 
-String[] reports = ["dependency-info", "index", "plugin-management", "plugins", "project-info", "summary"] as String[]
+String[] reports = ["index", "plugin-management", "plugins", "project-info"] as String[]
 
 String[] skippedReports = [
+    "dependency-info",
+    "summary",
     "dependencies",
     "integration",
     "issue-management",

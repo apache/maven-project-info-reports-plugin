@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Checks which coordinate snippets the dependency-info report offers for each packaging (MPIR-460).
+ * Checks which coordinate snippets the "About" page offers for each packaging (MPIR-460).
  */
 @MojoTest(realRepositorySession = true)
 @Basedir("/plugin-configs")
@@ -43,11 +43,17 @@ class DependencyInformationReportTest extends AbstractProjectInfoTest {
 
     @Test
     @InjectMojo(goal = "dependency-info", pom = "dependency-info-jar-plugin-config.xml")
-    void jarPackagingOffersDependencySnippetsForEveryTool(DependencyInformationReport mojo) throws Exception {
+    void dependencyInfoGoalNoLongerGeneratesAPage(DependencyInformationReport mojo) throws Exception {
+        assertFalse(mojo.canGenerateReport());
+    }
+
+    @Test
+    @InjectMojo(goal = "index", pom = "dependency-info-jar-plugin-config.xml")
+    void jarPackagingOffersDependencySnippetsForEveryTool(IndexReport mojo) throws Exception {
         readMavenProjectModel(mavenProject, "dependency-info-jar-plugin-config.xml");
         mojo.execute();
 
-        String report = read("target/dependency-info-jar/dependency-info.html");
+        String report = read("target/dependency-info-jar/index.html");
 
         assertFalse(report.contains("<pre>&lt;plugin&gt;"));
         assertFalse(report.contains("&lt;/plugin&gt;</pre>"));
@@ -61,12 +67,12 @@ class DependencyInformationReportTest extends AbstractProjectInfoTest {
     }
 
     @Test
-    @InjectMojo(goal = "dependency-info", pom = "dependency-info-maven-plugin-plugin-config.xml")
-    void mavenPluginPackagingOffersOnlyThePluginSnippet(DependencyInformationReport mojo) throws Exception {
+    @InjectMojo(goal = "index", pom = "dependency-info-maven-plugin-plugin-config.xml")
+    void mavenPluginPackagingOffersOnlyThePluginSnippet(IndexReport mojo) throws Exception {
         readMavenProjectModel(mavenProject, "dependency-info-maven-plugin-plugin-config.xml");
         mojo.execute();
 
-        String report = read("target/dependency-info-maven-plugin/dependency-info.html");
+        String report = read("target/dependency-info-maven-plugin/index.html");
 
         assertTrue(report.contains("<pre>&lt;plugin&gt;"));
         assertTrue(report.contains("&lt;/plugin&gt;</pre>"));
