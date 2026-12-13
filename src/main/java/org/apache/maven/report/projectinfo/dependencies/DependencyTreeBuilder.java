@@ -36,6 +36,7 @@ import org.eclipse.aether.RepositorySystem;
 import org.eclipse.aether.RepositorySystemSession;
 import org.eclipse.aether.artifact.ArtifactTypeRegistry;
 import org.eclipse.aether.collection.CollectRequest;
+import org.eclipse.aether.collection.DependencyCollectionContext;
 import org.eclipse.aether.collection.DependencyCollectionException;
 import org.eclipse.aether.collection.DependencySelector;
 import org.eclipse.aether.graph.DependencyFilter;
@@ -199,8 +200,7 @@ public final class DependencyTreeBuilder {
         }
 
         @Override
-        public DependencySelector deriveChildSelector(
-                org.eclipse.aether.collection.DependencyCollectionContext context) {
+        public DependencySelector deriveChildSelector(DependencyCollectionContext context) {
             return depth >= 2 ? this : new DirectScopeDependencySelector(scope, depth + 1);
         }
 
