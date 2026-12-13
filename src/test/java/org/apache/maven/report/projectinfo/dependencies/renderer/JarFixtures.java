@@ -21,8 +21,8 @@ package org.apache.maven.report.projectinfo.dependencies.renderer;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -90,7 +90,7 @@ final class JarFixtures {
     }
 
     private static void write(File file, int padding, Entry... entries) throws IOException {
-        try (ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(file))) {
+        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(file.toPath()))) {
             for (Entry entry : entries) {
                 ZipEntry zipEntry = new ZipEntry(entry.name);
                 zipEntry.setTime(0);
