@@ -22,6 +22,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
@@ -64,7 +65,7 @@ final class JarFixtures {
             for (String line : lines) {
                 sb.append(line).append("\r\n");
             }
-            return new Entry("META-INF/MANIFEST.MF", sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return new Entry("META-INF/MANIFEST.MF", sb.toString().getBytes(StandardCharsets.UTF_8));
         }
 
         static Entry resource(String path) {

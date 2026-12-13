@@ -42,6 +42,7 @@ import org.apache.maven.model.DeploymentRepository;
 import org.apache.maven.model.DistributionManagement;
 import org.apache.maven.plugin.testing.stubs.MavenProjectStub;
 import org.apache.maven.project.MavenProject;
+import org.apache.maven.settings.Server;
 import org.apache.maven.settings.Settings;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -66,7 +67,7 @@ class ProjectInfoReportUtilsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        org.apache.maven.settings.Server server = new org.apache.maven.settings.Server();
+        Server server = new Server();
         server.setId("localhost");
         server.setUsername("admin");
         server.setPassword("admin");

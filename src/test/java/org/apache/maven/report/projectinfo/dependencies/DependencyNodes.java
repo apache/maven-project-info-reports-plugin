@@ -18,6 +18,9 @@
  */
 package org.apache.maven.report.projectinfo.dependencies;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.apache.maven.artifact.Artifact;
 
 /**
@@ -34,7 +37,7 @@ public final class DependencyNodes {
      */
     public static DependencyNode tree(Artifact project, Artifact... children) {
         DependencyNode root = new DependencyNode(null, project, false);
-        java.util.List<DependencyNode> nodes = new java.util.ArrayList<>();
+        List<DependencyNode> nodes = new ArrayList<>();
         for (Artifact child : children) {
             nodes.add(new DependencyNode(root, child, child.isOptional()));
         }
