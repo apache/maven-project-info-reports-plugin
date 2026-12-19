@@ -46,6 +46,7 @@ import org.mockito.stubbing.Answer;
 
 import static org.apache.maven.api.plugin.testing.MojoExtension.getTestFile;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doAnswer;
@@ -85,6 +86,19 @@ public class PluginManagementReportTest extends AbstractProjectInfoTest {
         DefaultProjectBuildingRequest pbr = spy(new DefaultProjectBuildingRequest());
         doAnswer(__ -> mavenSession.getRepositorySession()).when(pbr).getRepositorySession();
         when(mavenSession.getProjectBuildingRequest()).thenReturn(pbr);
+    }
+
+    @Test
+    @InjectMojo(goal = "plugin-management", pom = "plugin-management-plugin-config.xml")
+    void inheritedPluginManagementIsSkippedOutsideTheExecutionRoot(PluginManagementReport mojo) throws Exception {
+        readMavenProjectModel(mavenProject, "plugin-management-plugin-config.xml");
+        // the module's own POM has no <pluginManagement>: it only inherits one
+        mavenProject.setOriginalModel(mavenProject.getModel().clone());
+        mavenProject.getOriginalModel().getBuild().setPluginManagement(null);
+        assertFalse(mojo.canGenerateReport());
+
+        mavenProject.setExecutionRoot(true);
+        assertTrue(mojo.canGenerateReport());
     }
 
     /**

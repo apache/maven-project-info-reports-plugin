@@ -64,7 +64,6 @@
           <reportSet>
             <reports>
               <report>index</report>
-              <report>modules</report>
             </reports>
           </reportSet>
         </reportSets>

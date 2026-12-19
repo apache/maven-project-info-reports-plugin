@@ -22,8 +22,6 @@ assert siteDir.isDirectory() : "Site directory not existent: " + siteDir
 String[] reports = [
     "index",
     // <report>index</report>
-    "summary",
-    // <report>summary</report>
     "licenses",
     // <report>licenses</report>
     "team",
@@ -34,8 +32,6 @@ String[] reports = [
     // <report>issue-management</report>
     "mailing-lists",
     // <report>mailing-lists</report>
-    "dependency-info",
-    // <report>dependency-info</report>
     "dependency-management",
     // <report>dependency-management</report>
     "dependencies",
@@ -50,6 +46,13 @@ String[] reports = [
     // <report>plugins</report>
     "distribution-management" // <report>distribution-management</report>
 ] as String[]
+
+// summary and dependency-info are still listed in <reportSets>, but merged into index
+for ( String merged : ["summary", "dependency-info"] ) {
+    assert !new File( siteDir, merged + ".html" ).exists() : merged + ".html should be merged into index.html"
+}
+String about = new File( siteDir, "index.html" ).getText( 'UTF-8' )
+assert about.contains( "Project Summary" ) && about.contains( "Maven Coordinates" ) : "index.html lacks the merged sections"
 
 String info = new File( siteDir, "project-info.html" ).getText( 'UTF-8' )
 

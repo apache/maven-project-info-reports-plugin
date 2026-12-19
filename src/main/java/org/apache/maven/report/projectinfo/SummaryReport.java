@@ -43,7 +43,9 @@ import org.eclipse.aether.RepositorySystem;
  *
  * @author Edwin Punzalan
  * @since 2.0
+ * @deprecated merged into the {@code index} report ("About" page)
  */
+@Deprecated
 @Mojo(name = "summary")
 public class SummaryReport extends AbstractProjectInfoReport {
 
@@ -56,9 +58,22 @@ public class SummaryReport extends AbstractProjectInfoReport {
     // Public methods
     // ----------------------------------------------------------------------
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Never: the "About" page ({@code index} goal) renders this content.
+     *
+     * @deprecated merged into the {@code index} report; will be removed in the next major version
+     */
+    @Override
+    @Deprecated
+    public boolean canGenerateReport() {
+        return skipMergedIntoIndex();
+    }
+
     @Override
     protected void executeReport(Locale locale) throws MavenReportException {
-        new ProjectSummaryRenderer(getSink(), locale).render();
+        new ProjectSummaryRenderer(getSink(), project, getI18N(locale), locale).render();
     }
 
     /**
@@ -88,11 +103,14 @@ public class SummaryReport extends AbstractProjectInfoReport {
     // ----------------------------------------------------------------------
 
     /**
-     * Internal renderer class
+     * Renders the project summary; also used by the "About" page.
      */
-    private class ProjectSummaryRenderer extends AbstractProjectInfoRenderer {
-        ProjectSummaryRenderer(Sink sink, Locale locale) {
-            super(sink, getI18N(locale), locale);
+    static class ProjectSummaryRenderer extends AbstractProjectInfoRenderer {
+        private final MavenProject project;
+
+        ProjectSummaryRenderer(Sink sink, MavenProject project, I18N i18n, Locale locale) {
+            super(sink, i18n, locale);
+            this.project = project;
         }
 
         @Override

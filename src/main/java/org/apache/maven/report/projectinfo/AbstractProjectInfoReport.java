@@ -31,8 +31,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.maven.execution.MavenSession;
+import org.apache.maven.model.Model;
 import org.apache.maven.plugin.MojoExecution;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
@@ -55,6 +58,9 @@ import org.eclipse.aether.RepositorySystem;
  * @since 2.0
  */
 public abstract class AbstractProjectInfoReport extends AbstractMavenReport {
+    /** Merged reports already warned about; static, so the warning shows once per build. */
+    private static final Set<String> WARNED_MERGED = ConcurrentHashMap.newKeySet();
+
     // ----------------------------------------------------------------------
     // Mojo parameters
     // ----------------------------------------------------------------------
@@ -154,6 +160,31 @@ public abstract class AbstractProjectInfoReport extends AbstractMavenReport {
             }
         }
         return map;
+    }
+
+    /**
+     * The model whose sections decide whether a section report (team, SCM, ...) is generated: the effective model
+     * in the execution root, otherwise the module's own POM, so modules do not repeat what they only inherit.
+     *
+     * @return the model to check, never <code>null</code> in a real build
+     */
+    protected Model getDeclaringModel() {
+        return getProject().isExecutionRoot()
+                ? getProject().getModel()
+                : getProject().getOriginalModel();
+    }
+
+    /**
+     * For a report merged into the "About" page: warns once per build, as the site plugin asks repeatedly.
+     *
+     * @return always <code>false</code>
+     */
+    protected boolean skipMergedIntoIndex() {
+        if (WARNED_MERGED.add(getI18Nsection())) {
+            getLog().warn("The '" + getI18Nsection() + "' report is merged into the 'index' report (\"About\" page)"
+                    + ", remove it from <reportSets>.");
+        }
+        return false;
     }
 
     /**
