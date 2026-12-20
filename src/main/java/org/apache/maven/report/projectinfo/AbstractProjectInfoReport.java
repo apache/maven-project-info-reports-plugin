@@ -221,7 +221,6 @@ public abstract class AbstractProjectInfoReport extends AbstractMavenReport {
         return getI18nString(locale, "description");
     }
 
-    // TODO Review, especially Locale.getDefault()
     private static class CustomI18N implements I18N {
         private final MavenProject project;
 
@@ -255,10 +254,13 @@ public abstract class AbstractProjectInfoReport extends AbstractMavenReport {
                 // could not happen.
             }
 
-            this.bundle = ResourceBundle.getBundle(this.bundleName, locale, classLoader);
-            if (!this.bundle.getLocale().getLanguage().equals(locale.getLanguage())) {
-                this.bundle = ResourceBundle.getBundle(this.bundleName, Locale.getDefault(), classLoader);
-            }
+            // as plexus-i18n does: a locale without a translation gets the root bundle, never the bundle of the
+            // JVM default locale, so the report text does not depend on the machine that builds the site
+            this.bundle = ResourceBundle.getBundle(
+                    this.bundleName,
+                    locale,
+                    classLoader,
+                    ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_DEFAULT));
         }
 
         /** {@inheritDoc} */
