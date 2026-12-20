@@ -19,6 +19,10 @@
 package org.apache.maven.report.projectinfo;
 
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
 
 import com.meterware.httpunit.GetMethodWebRequest;
 import com.meterware.httpunit.TextBlock;
@@ -29,6 +33,7 @@ import org.apache.maven.api.plugin.testing.Basedir;
 import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.apache.maven.api.plugin.testing.MojoTest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.w3c.dom.html.HTMLAnchorElement;
 
 import static org.apache.maven.api.plugin.testing.MojoExtension.getTestFile;
@@ -48,6 +53,8 @@ class CiManagementReportTest extends AbstractProjectInfoTest {
      * WebConversation object
      */
     private static final WebConversation WEB_CONVERSATION = new WebConversation();
+
+    private static final Locale HEBREW = Locale.forLanguageTag("he");
 
     /**
      * Test report
@@ -116,5 +123,49 @@ class CiManagementReportTest extends AbstractProjectInfoTest {
                 (HTMLAnchorElement) textBlock.getNode().getChildNodes().item(1);
         assertEquals("https://www.jetbrains.com/teamcity/", anchor.getAttribute("href"));
         assertEquals("TeamCity", anchor.getFirstChild().getNodeValue());
+    }
+
+    /**
+     * A locale without a bundle falls back to the root bundle, not to the JVM default locale. This covers the
+     * plexus-i18n path, used when no custom bundle is configured.
+     */
+    @Test
+    @InjectMojo(goal = "ci-management", pom = "ci-management-plugin-config.xml")
+    void testLocaleWithoutBundleIgnoresJvmDefault(CiManagementReport mojo) {
+        withDefaultLocale(Locale.GERMAN, () -> {
+            // the plugin ships no Hebrew bundle
+            assertEquals("CI Management", mojo.getName(HEBREW));
+            assertEquals("Continuous-Integration", mojo.getName(Locale.GERMAN));
+        });
+    }
+
+    /**
+     * The same holds for a custom bundle.
+     */
+    @Test
+    @InjectMojo(goal = "ci-management", pom = "ci-management-plugin-config.xml")
+    void testCustomBundleLocaleWithoutBundleIgnoresJvmDefault(CiManagementReport mojo, @TempDir Path dir)
+            throws Exception {
+        Path custom = dir.resolve("project-info-reports.properties");
+        Files.write(custom, "report.ci-management.name = Custom CI\n".getBytes(StandardCharsets.ISO_8859_1));
+        Files.write(
+                dir.resolve("project-info-reports_de.properties"),
+                "report.ci-management.name = Eigene CI\n".getBytes(StandardCharsets.ISO_8859_1));
+        mojo.customBundle = custom.toString();
+
+        withDefaultLocale(Locale.GERMAN, () -> {
+            assertEquals("Eigene CI", mojo.getName(Locale.GERMAN));
+            assertEquals("Custom CI", mojo.getName(HEBREW));
+        });
+    }
+
+    private static void withDefaultLocale(Locale locale, Runnable test) {
+        Locale jvmDefault = Locale.getDefault();
+        try {
+            Locale.setDefault(locale);
+            test.run();
+        } finally {
+            Locale.setDefault(jvmDefault);
+        }
     }
 }
