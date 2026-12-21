@@ -42,6 +42,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.maven.api.plugin.testing.MojoExtension.getTestFile;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -177,6 +178,49 @@ class LicensesReportTest extends AbstractProjectInfoTest {
         WebResponse response = WEB_CONVERSATION.getResponse(new GetMethodWebRequest(reportURL.toString()));
         assertTrue(response.getText().contains(cachedText), "report should render the cached license text");
         assertEquals(1, cache.size(), "no other URL should have been fetched");
+    }
+
+    /**
+     * A downloaded license that is an HTML page is linked, and none of its markup is copied into the report.
+     */
+    @Test
+    @InjectMojo(goal = "licenses", pom = "licenses-plugin-config-download.xml")
+    void testDownloadedHtmlLicenseIsLinked(LicensesReport mojo) throws Exception {
+        readMavenProjectModel(mavenProject, "licenses-plugin-config-download.xml");
+
+        Map<String, Object> cache = new ConcurrentHashMap<>();
+        cache.put(
+                LicensesReport.licenseContentCacheKey(new URL("https://www.apache.org/licenses/LICENSE-2.0.txt"), null),
+                "<!DOCTYPE html><html><head><title>License</title></head>"
+                        + "<body><p id=\"downloaded-license-text\">Downloaded license text</p></body></html>");
+        mavenSession.getRepositorySession().getData().set(LicensesReport.LICENSE_CONTENT_CACHE_KEY, cache);
+
+        mojo.execute();
+
+        String html = new String(
+                Files.readAllBytes(
+                        getTestFile("target/licenses-download/licenses.html").toPath()),
+                StandardCharsets.UTF_8);
+        assertFalse(html.contains("downloaded-license-text"), html);
+        assertTrue(html.contains("href=\"https://www.apache.org/licenses/LICENSE-2.0.txt\""), html);
+    }
+
+    /**
+     * A license that is an HTML file of the project itself is still copied into the report with its markup.
+     */
+    @Test
+    @InjectMojo(goal = "licenses", pom = "licenses-plugin-config-local-html.xml")
+    void testLocalHtmlLicenseIsInlined(LicensesReport mojo) throws Exception {
+        readMavenProjectModel(mavenProject, "licenses-plugin-config-local-html.xml");
+        mavenSession.getRepositorySession().getData().set(LicensesReport.LICENSE_CONTENT_CACHE_KEY, null);
+
+        mojo.execute();
+
+        String html = new String(
+                Files.readAllBytes(
+                        getTestFile("target/licenses-local-html/licenses.html").toPath()),
+                StandardCharsets.UTF_8);
+        assertTrue(html.contains("<p id=\"local-license-text\">Local license text in <em>HTML</em></p>"), html);
     }
 
     /**
