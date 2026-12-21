@@ -81,6 +81,7 @@ public class LicensesReport extends AbstractProjectInfoReport {
      * Whether to download licenses given by an <code>http</code> or <code>https</code> URL and inline their text.
      * By default such licenses are rendered as links, so that building a site does not send a request to the server
      * hosting each license; licenses in local files are always inlined unless {@link #linkOnly} is set.
+     * A downloaded license that is an HTML page is linked as well: only plain text is inlined.
      *
      * @since 3.10.0
      */
@@ -434,10 +435,14 @@ public class LicensesReport extends AbstractProjectInfoReport {
                     String body = licenseContent.substring(bodyStart, bodyEnd);
 
                     link(licenseUrl.toExternalForm(), getI18nString("originalText"));
-                    paragraph(getI18nString("copy"));
 
-                    body = replaceRelativeLinks(body, baseURL(licenseUrl).toExternalForm());
-                    sink.rawText(body);
+                    // only the project's own files are copied as markup; a downloaded page is linked
+                    if ("file".equals(licenseUrl.getProtocol())) {
+                        paragraph(getI18nString("copy"));
+
+                        body = replaceRelativeLinks(body, baseURL(licenseUrl).toExternalForm());
+                        sink.rawText(body);
+                    }
                 } else {
                     verbatimText(licenseContent);
                 }

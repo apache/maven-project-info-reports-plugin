@@ -66,4 +66,4 @@ the texts. Proposals are welcome in the [issue tracker](https://github.com/apach
 
 Since version 3.10.0, a license given by an `http` or `https` URL is rendered as a link instead of being downloaded and inlined, so that building a site does not send a request to the server hosting each license. A license in a local file, for example `<url>LICENSE.txt</url>` next to the POM, is still inlined.
 
-To download remote licenses and inline their text as before, set [`downloadRemoteLicenses`](./licenses-mojo.html#downloadRemoteLicenses) to `true`, or pass `-Dlicenses.downloadRemote=true`.
+To download remote licenses and inline their text as before, set [`downloadRemoteLicenses`](./licenses-mojo.html#downloadRemoteLicenses) to `true`, or pass `-Dlicenses.downloadRemote=true`. A remote license that is an HTML page stays a link; only plain text is inlined.
