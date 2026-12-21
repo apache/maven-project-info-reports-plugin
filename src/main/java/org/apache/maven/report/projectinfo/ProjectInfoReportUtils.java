@@ -18,14 +18,6 @@
  */
 package org.apache.maven.report.projectinfo;
 
-import javax.net.ssl.HostnameVerifier;
-import javax.net.ssl.HttpsURLConnection;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.SSLSession;
-import javax.net.ssl.SSLSocketFactory;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.Authenticator;
@@ -33,10 +25,6 @@ import java.net.PasswordAuthentication;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLConnection;
-import java.security.KeyManagementException;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
-import java.security.cert.X509Certificate;
 import java.util.Properties;
 
 import org.apache.commons.validator.routines.RegexValidator;
@@ -243,7 +231,7 @@ public class ProjectInfoReportUtils {
      * @param url not null
      * @param project not null
      * @param settings not null
-     * @return the url connection with auth if required. Don't check the certificate if SSL scheme.
+     * @return the url connection with auth if required
      * @throws IOException if any
      */
     private static URLConnection getURLConnection(URL url, MavenProject project, Settings settings) throws IOException {
@@ -293,46 +281,6 @@ public class ProjectInfoReportUtils {
                 String upEncoded = new String(Base64.encodeBase64Chunked(up.getBytes())).trim();
 
                 conn.setRequestProperty("Authorization", "Basic " + upEncoded);
-            }
-        }
-
-        if (conn instanceof HttpsURLConnection) {
-            HostnameVerifier hostnameverifier = new HostnameVerifier() {
-                /** {@inheritDoc} */
-                @Override
-                public boolean verify(String urlHostName, SSLSession session) {
-                    return true;
-                }
-            };
-            ((HttpsURLConnection) conn).setHostnameVerifier(hostnameverifier);
-
-            TrustManager[] trustAllCerts = new TrustManager[] {
-                new X509TrustManager() {
-                    /** {@inheritDoc} */
-                    @Override
-                    public void checkClientTrusted(final X509Certificate[] chain, final String authType) {}
-
-                    /** {@inheritDoc} */
-                    @Override
-                    public void checkServerTrusted(final X509Certificate[] chain, final String authType) {}
-
-                    /** {@inheritDoc} */
-                    @Override
-                    public X509Certificate[] getAcceptedIssuers() {
-                        return null;
-                    }
-                }
-            };
-
-            try {
-                SSLContext sslContext = SSLContext.getInstance("SSL");
-                sslContext.init(null, trustAllCerts, new SecureRandom());
-
-                SSLSocketFactory sslSocketFactory = sslContext.getSocketFactory();
-
-                ((HttpsURLConnection) conn).setSSLSocketFactory(sslSocketFactory);
-            } catch (NoSuchAlgorithmException | KeyManagementException e1) {
-                // ignore
             }
         }
 
