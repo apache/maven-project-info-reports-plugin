@@ -382,6 +382,9 @@ under the License.
             <alias>apache</alias>
             <validity>365</validity>
             <keyalg>RSA</keyalg>
+            <exts>
+              <ext>san=dns:localhost</ext>
+            </exts>
           </configuration>
         </plugin>
         <plugin>

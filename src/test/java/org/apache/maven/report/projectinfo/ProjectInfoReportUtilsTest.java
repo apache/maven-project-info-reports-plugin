@@ -18,8 +18,12 @@
  */
 package org.apache.maven.report.projectinfo;
 
+import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLException;
+import javax.net.ssl.SSLSocketFactory;
+import javax.net.ssl.TrustManagerFactory;
 
 import java.io.File;
 import java.io.IOException;
@@ -44,6 +48,7 @@ import org.apache.maven.plugin.testing.stubs.MavenProjectStub;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.settings.Server;
 import org.apache.maven.settings.Settings;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -52,6 +57,7 @@ import static org.apache.maven.report.projectinfo.ProjectInfoReportUtils.getArch
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -65,14 +71,23 @@ class ProjectInfoReportUtilsTest {
 
     private HttpServer httpServer;
 
+    private SSLSocketFactory defaultSslSocketFactory;
+
     @BeforeEach
     void setUp() throws Exception {
+        defaultSslSocketFactory = HttpsURLConnection.getDefaultSSLSocketFactory();
         Server server = new Server();
         server.setId("localhost");
         server.setUsername("admin");
         server.setPassword("admin");
         settingsStub = new Settings();
         settingsStub.addServer(server);
+    }
+
+    @AfterEach
+    void tearDown() {
+        stopServer();
+        HttpsURLConnection.setDefaultSSLSocketFactory(defaultSslSocketFactory);
     }
 
     private MavenProject getMavenProjectStub(boolean https) {
@@ -135,6 +150,7 @@ class ProjectInfoReportUtilsTest {
         stopServer();
 
         // https + no auth
+        trustServerCertificate();
         startServer(true, false);
 
         url = new URL("https://localhost:" + port + "/project-info-reports.properties");
@@ -157,6 +173,37 @@ class ProjectInfoReportUtilsTest {
         stopServer();
 
         // TODO need to test with a proxy
+    }
+
+    /**
+     * A certificate that the JVM's trust store cannot verify ends the download.
+     */
+    @Test
+    void testHttpsCertificateOfUnknownIssuer() throws Exception {
+        startServer(true, false);
+
+        URL url = new URL("https://localhost:" + port + "/project-info-reports.properties");
+
+        assertThrows(
+                SSLException.class,
+                () -> ProjectInfoReportUtils.getContent(url, getMavenProjectStub(true), settingsStub, "ISO-8859-1"));
+    }
+
+    /**
+     * A verifiable certificate issued for another host name ends the download: the test certificate names
+     * <code>localhost</code> only, not the loopback address.
+     */
+    @Test
+    void testHttpsCertificateOfAnotherHost() throws Exception {
+        trustServerCertificate();
+        startServer(true, false);
+
+        String address = httpServer.getAddress().getAddress().getHostAddress();
+        URL url = new URL("https", address, port, "/project-info-reports.properties");
+
+        assertThrows(
+                SSLException.class,
+                () -> ProjectInfoReportUtils.getContent(url, getMavenProjectStub(true), settingsStub, "ISO-8859-1"));
     }
 
     @Test
@@ -255,12 +302,29 @@ class ProjectInfoReportUtilsTest {
         }
     }
 
-    private SSLContext createSslContext() throws Exception {
-        char[] password = "apache".toCharArray();
+    /**
+     * Makes the JVM trust the test server's self-signed certificate for the rest of the test.
+     */
+    private void trustServerCertificate() throws Exception {
+        TrustManagerFactory trustManagerFactory =
+                TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+        trustManagerFactory.init(loadKeyStore());
+        SSLContext sslContext = SSLContext.getInstance("TLS");
+        sslContext.init(null, trustManagerFactory.getTrustManagers(), null);
+        HttpsURLConnection.setDefaultSSLSocketFactory(sslContext.getSocketFactory());
+    }
+
+    private KeyStore loadKeyStore() throws Exception {
         KeyStore keyStore = KeyStore.getInstance("JKS");
         try (InputStream in = Files.newInputStream(Paths.get(getBasedir(), "target/jetty.jks"))) {
-            keyStore.load(in, password);
+            keyStore.load(in, "apache".toCharArray());
         }
+        return keyStore;
+    }
+
+    private SSLContext createSslContext() throws Exception {
+        char[] password = "apache".toCharArray();
+        KeyStore keyStore = loadKeyStore();
         KeyManagerFactory keyManagerFactory = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
         keyManagerFactory.init(keyStore, password);
         SSLContext sslContext = SSLContext.getInstance("TLS");
