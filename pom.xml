@@ -467,6 +467,7 @@ under the License.
             <artifactId>maven-invoker-plugin</artifactId>
             <configuration>
               <ignoreFailures>${maven.invoker.failure.ignore}</ignoreFailures>
+              <mavenOpts>-XX:TieredStopAtLevel=1 -XX:+UseSerialGC</mavenOpts>
               <pomIncludes>
                 <pomInclude>*/pom.xml</pomInclude>
                 <pomInclude>*/parent/pom.xml</pomInclude>
