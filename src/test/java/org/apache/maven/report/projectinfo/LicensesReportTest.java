@@ -206,6 +206,30 @@ class LicensesReportTest extends AbstractProjectInfoTest {
     }
 
     /**
+     * A downloaded plain-text license is shown as text, also when a single line of it looks like markup.
+     */
+    @Test
+    @InjectMojo(goal = "licenses", pom = "licenses-plugin-config-download.xml")
+    void testDownloadedTextLicenseKeepsMarkupAsText(LicensesReport mojo) throws Exception {
+        readMavenProjectModel(mavenProject, "licenses-plugin-config-download.xml");
+
+        Map<String, Object> cache = new ConcurrentHashMap<>();
+        cache.put(
+                LicensesReport.licenseContentCacheKey(new URL("https://www.apache.org/licenses/LICENSE-2.0.txt"), null),
+                "Plain license<b id=\"downloaded-markup\">text</b>.");
+        mavenSession.getRepositorySession().getData().set(LicensesReport.LICENSE_CONTENT_CACHE_KEY, cache);
+
+        mojo.execute();
+
+        String html = new String(
+                Files.readAllBytes(
+                        getTestFile("target/licenses-download/licenses.html").toPath()),
+                StandardCharsets.UTF_8);
+        assertFalse(html.contains("<b id="), html);
+        assertTrue(html.contains("Plain license&lt;b"), html);
+    }
+
+    /**
      * A license that is an HTML file of the project itself is still copied into the report with its markup.
      */
     @Test
