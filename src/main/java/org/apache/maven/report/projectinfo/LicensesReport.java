@@ -444,7 +444,10 @@ public class LicensesReport extends AbstractProjectInfoReport {
                         sink.rawText(body);
                     }
                 } else {
-                    verbatimText(licenseContent);
+                    // not verbatimText(): its text() override writes a line that looks like markup unescaped
+                    sink.verbatim();
+                    sink.text(licenseContent);
+                    sink.verbatim_();
                 }
             } catch (IOException e) {
                 paragraph("Can't read the url [" + licenseUrl + "] : " + e.getMessage());
