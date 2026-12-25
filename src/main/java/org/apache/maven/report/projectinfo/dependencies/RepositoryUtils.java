@@ -23,6 +23,12 @@ import javax.inject.Named;
 import javax.inject.Provider;
 import javax.inject.Singleton;
 
+import java.lang.ref.Reference;
+import java.lang.ref.SoftReference;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.project.DefaultProjectBuildingRequest;
@@ -31,6 +37,7 @@ import org.apache.maven.project.ProjectBuilder;
 import org.apache.maven.project.ProjectBuildingException;
 import org.apache.maven.project.ProjectBuildingRequest;
 import org.eclipse.aether.RepositorySystem;
+import org.eclipse.aether.SessionData;
 import org.eclipse.aether.resolution.ArtifactRequest;
 import org.eclipse.aether.resolution.ArtifactResolutionException;
 import org.eclipse.aether.resolution.ArtifactResult;
@@ -85,6 +92,7 @@ public class RepositoryUtils {
 
     /**
      * Get the <code>Maven project</code> from the repository depending the <code>Artifact</code> given.
+     * The project is shared by all reports of the build, so it must not be changed.
      *
      * @param artifact an artifact
      * @return the Maven project for the given artifact
@@ -92,17 +100,39 @@ public class RepositoryUtils {
      */
     public MavenProject getMavenProjectFromRepository(Artifact artifact) throws ProjectBuildingException {
 
-        boolean allowStubModel = false;
-        if (!"pom".equals(artifact.getType())) {
-            allowStubModel = true;
-        }
-
         MavenSession session = sessionProvider.get();
+        MavenProject module = session.getCurrentProject();
 
-        ProjectBuildingRequest buildingRequest = new DefaultProjectBuildingRequest(session.getProjectBuildingRequest());
-        buildingRequest.setRemoteRepositories(session.getCurrentProject().getRemoteArtifactRepositories());
-        buildingRequest.setProcessPlugins(false);
+        // the repositories decide where the POM and its parents come from
+        Object key = Arrays.asList(artifact.getId(), module.getRemoteProjectRepositories());
+        Map<Object, Reference<MavenProject>> projects = getProjects(session);
+        Reference<MavenProject> reference = projects.get(key);
+        MavenProject project = reference == null ? null : reference.get();
+        if (project == null) {
+            boolean allowStubModel = !"pom".equals(artifact.getType());
 
-        return projectBuilder.build(artifact, allowStubModel, buildingRequest).getProject();
+            ProjectBuildingRequest buildingRequest =
+                    new DefaultProjectBuildingRequest(session.getProjectBuildingRequest());
+            buildingRequest.setRemoteRepositories(module.getRemoteArtifactRepositories());
+            buildingRequest.setProcessPlugins(false);
+
+            project = projectBuilder
+                    .build(artifact, allowStubModel, buildingRequest)
+                    .getProject();
+            projects.put(key, new SoftReference<>(project));
+        }
+        return project;
+    }
+
+    /**
+     * The modules of a build mostly share their dependencies, so the projects are kept for the whole build, but only
+     * as long as the memory is not needed.
+     */
+    @SuppressWarnings("unchecked")
+    private static Map<Object, Reference<MavenProject>> getProjects(MavenSession session) {
+        SessionData data = session.getRepositorySession().getData();
+        String key = RepositoryUtils.class.getName() + ".projects";
+        data.set(key, null, new ConcurrentHashMap<>());
+        return (Map<Object, Reference<MavenProject>>) data.get(key);
     }
 }
