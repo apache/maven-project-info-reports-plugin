@@ -27,7 +27,6 @@ import java.nio.file.Files;
 import java.util.Arrays;
 
 import com.meterware.httpunit.GetMethodWebRequest;
-import com.meterware.httpunit.TextBlock;
 import com.meterware.httpunit.WebConversation;
 import com.meterware.httpunit.WebRequest;
 import com.meterware.httpunit.WebResponse;
@@ -74,18 +73,24 @@ class ModulesReportTest extends AbstractProjectInfoTest {
         when(mavenSession.getProjectBuildingRequest()).thenReturn(pbr);
     }
 
+    @Test
+    @InjectMojo(goal = "modules", pom = "modules-plugin-config.xml")
+    void modulesGoalNoLongerGeneratesAPage(ModulesReport mojo) {
+        assertFalse(mojo.canGenerateReport());
+    }
+
     /**
-     * Test report
+     * The modules are rendered on the "About" page.
      *
      * @throws Exception if any
      */
     @Test
-    @InjectMojo(goal = "modules", pom = "modules-plugin-config.xml")
-    void testReport(ModulesReport mojo) throws Exception {
+    @InjectMojo(goal = "index", pom = "modules-plugin-config.xml")
+    void testReport(IndexReport mojo) throws Exception {
         readMavenProjectModel(mavenProject, "modules-plugin-config.xml");
         mojo.execute();
 
-        URL reportURL = getTestFile("target/modules/modules.html").toURI().toURL();
+        URL reportURL = getTestFile("target/modules/index.html").toURI().toURL();
         assertNotNull(reportURL);
 
         // HTTPUnit
@@ -96,17 +101,10 @@ class ModulesReportTest extends AbstractProjectInfoTest {
         assertTrue(response.isHTML());
         assertTrue(response.getContentLength() > 0);
 
-        // Test the Page title
-        String expectedTitle = prepareTitle("modules project info", getString("report.modules.title"));
-        assertEquals(expectedTitle, response.getTitle());
-
         // Test the texts
-        TextBlock[] textBlocks = response.getTextBlocks();
-        // Last one is footer noise
-        assertEquals(4, textBlocks.length - 1);
-        assertEquals(getString("report.modules.title"), textBlocks[1].getText());
-        assertEquals(getString("report.modules.intro"), textBlocks[2].getText());
+        assertTrue(response.getText().contains(getString("report.modules.intro")));
 
+        // the modules table comes first, before the summary tables
         String[][] cellTexts = response.getTables()[0].asText();
         assertEquals(3, cellTexts.length);
         assertEquals(2, cellTexts[0].length);
@@ -147,11 +145,11 @@ class ModulesReportTest extends AbstractProjectInfoTest {
         }
 
         @Test
-        @InjectMojo(goal = "modules", pom = "modules-variable-settings-interpolated-plugin-config.xml")
-        void testReportModuleLinksVariableSettingsInterpolated(ModulesReport mojo) throws Exception {
+        @InjectMojo(goal = "index", pom = "modules-variable-settings-interpolated-plugin-config.xml")
+        void testReportModuleLinksVariableSettingsInterpolated(IndexReport mojo) throws Exception {
             mojo.execute();
 
-            File reportFile = getTestFile("target/modules-variable/modules.html");
+            File reportFile = getTestFile("target/modules-variable/index.html");
             // TODO check this assertions, even if without profiles it is ok
             assertFalse(
                     new String(Files.readAllBytes(reportFile.toPath()), StandardCharsets.UTF_8)

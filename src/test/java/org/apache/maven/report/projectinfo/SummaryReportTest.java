@@ -32,6 +32,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.maven.api.plugin.testing.MojoExtension.getTestFile;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -49,18 +50,24 @@ class SummaryReportTest extends AbstractProjectInfoTest {
      */
     private static final WebConversation WEB_CONVERSATION = new WebConversation();
 
+    @Test
+    @InjectMojo(goal = "summary", pom = "summary-plugin-config.xml")
+    void summaryGoalNoLongerGeneratesAPage(SummaryReport mojo) throws Exception {
+        assertFalse(mojo.canGenerateReport());
+    }
+
     /**
-     * Test report
+     * The summary is rendered on the "About" page.
      *
      * @throws Exception if any
      */
     @Test
-    @InjectMojo(goal = "summary", pom = "summary-plugin-config.xml")
-    void testReport(SummaryReport mojo) throws Exception {
+    @InjectMojo(goal = "index", pom = "summary-plugin-config.xml")
+    void testReport(IndexReport mojo) throws Exception {
         readMavenProjectModel(mavenProject, "summary-plugin-config.xml");
         mojo.execute();
 
-        URL reportURL = getTestFile("target/summary/summary.html").toURI().toURL();
+        URL reportURL = getTestFile("target/summary/index.html").toURI().toURL();
         assertNotNull(reportURL);
 
         // HTTPUnit
@@ -72,16 +79,17 @@ class SummaryReportTest extends AbstractProjectInfoTest {
         assertTrue(response.getContentLength() > 0);
 
         // Test the Page title
-        String expectedTitle = prepareTitle("summary project info", getString("report.summary.title"));
+        String expectedTitle = prepareTitle("summary project info", getString("report.index.title"));
         assertEquals(expectedTitle, response.getTitle());
 
-        // Test the texts
+        // Test the texts: the summary follows the "About" section's title and description
         TextBlock[] textBlocks = response.getTextBlocks();
 
-        assertEquals(getString("report.summary.title"), textBlocks[1].getText());
-        assertEquals(getString("report.summary.general.title"), textBlocks[2].getText());
-        assertEquals(getString("report.summary.organization.title"), textBlocks[3].getText());
-        assertEquals(getString("report.summary.noorganization"), textBlocks[4].getText());
-        assertEquals(getString("report.summary.build.title"), textBlocks[5].getText());
+        assertEquals(getString("report.summary.title"), textBlocks[3].getText());
+        assertEquals(getString("report.summary.general.title"), textBlocks[4].getText());
+        assertEquals(getString("report.summary.organization.title"), textBlocks[5].getText());
+        assertEquals(getString("report.summary.noorganization"), textBlocks[6].getText());
+        assertEquals(getString("report.summary.build.title"), textBlocks[7].getText());
+        assertTrue(response.getText().contains(getString("report.dependency-info.title")));
     }
 }

@@ -30,6 +30,7 @@ import org.apache.maven.artifact.handler.ArtifactHandler;
 import org.apache.maven.artifact.handler.manager.ArtifactHandlerManager;
 import org.apache.maven.artifact.versioning.VersionRange;
 import org.apache.maven.doxia.sink.Sink;
+import org.apache.maven.model.Build;
 import org.apache.maven.model.Plugin;
 import org.apache.maven.model.PluginManagement;
 import org.apache.maven.plugin.logging.Log;
@@ -125,8 +126,10 @@ public class PluginManagementReport extends AbstractProjectInfoReport {
     public boolean canGenerateReport() throws MavenReportException {
         boolean result = super.canGenerateReport();
         if (result && skipEmptyReport) {
-            result = getProject().getPluginManagement() != null
-                    && !isEmpty(project.getPluginManagement().getPlugins());
+            Build declared = getDeclaringModel().getBuild();
+            result = declared != null
+                    && declared.getPluginManagement() != null
+                    && !isEmpty(declared.getPluginManagement().getPlugins());
         }
 
         return result;

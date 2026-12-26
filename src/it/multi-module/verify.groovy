@@ -23,3 +23,21 @@ File mainDependencies = new File(basedir, 'main/target/site/dependencies.html')
 // not dep/target/classes from current build (site phase)
 assert !mainDependencies.text.contains('<td style="text-align: left;">dep/target/classes</td>')
 assert mainDependencies.text.contains('<td style="text-align: left;">dep-1.0-SNAPSHOT.jar</td>')
+
+// <scm> is declared in the root POM only: the root gets the page, the modules that just inherit it do not
+assert new File(basedir, 'target/site/scm.html').isFile()
+assert !new File(basedir, 'main/target/site/scm.html').exists()
+assert !new File(basedir, 'dep/target/site/scm.html').exists()
+
+// no module declares <dependencyManagement>: only the root shows the (inherited) one
+assert new File(basedir, 'target/site/dependency-management.html').isFile()
+assert !new File(basedir, 'main/target/site/dependency-management.html').exists()
+
+// "About" links the parent: its own site URL when outside the reactor, the module site relatively when inside
+assert new File(basedir, 'target/site/index.html').text.contains('href="https://www.apache.org/">The Apache Software Foundation</a>')
+assert new File(basedir, 'main/target/site/index.html').text.contains('Parent Project: <a href="../index.html">MPIR IT test for multi-module reports</a>')
+
+// dep has its own index.md: it keeps index.html, "About" moves to about.html
+assert new File(basedir, 'dep/target/site/index.html').text.contains('Hand-written Home')
+assert new File(basedir, 'dep/target/site/about.html').text.contains('Maven Coordinates')
+assert !new File(basedir, 'main/target/site/about.html').exists()

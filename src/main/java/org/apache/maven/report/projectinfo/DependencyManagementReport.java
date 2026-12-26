@@ -23,6 +23,7 @@ import javax.inject.Inject;
 import java.util.Locale;
 
 import org.apache.maven.artifact.handler.manager.ArtifactHandlerManager;
+import org.apache.maven.model.DependencyManagement;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.apache.maven.project.ProjectBuilder;
@@ -79,7 +80,10 @@ public class DependencyManagementReport extends AbstractProjectInfoReport {
     public boolean canGenerateReport() throws MavenReportException {
         boolean result = super.canGenerateReport();
         if (result && skipEmptyReport) {
-            result = getManagementDependencies().hasDependencies();
+            DependencyManagement declared = getDeclaringModel().getDependencyManagement();
+            result = declared != null
+                    && !isEmpty(declared.getDependencies())
+                    && getManagementDependencies().hasDependencies();
         }
 
         return result;

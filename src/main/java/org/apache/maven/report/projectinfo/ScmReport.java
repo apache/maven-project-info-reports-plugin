@@ -113,7 +113,7 @@ public class ScmReport extends AbstractProjectInfoReport {
     public boolean canGenerateReport() throws MavenReportException {
         boolean result = super.canGenerateReport();
         if (result && skipEmptyReport) {
-            Scm scm = getProject().getModel().getScm();
+            Scm scm = getDeclaringModel().getScm();
             result = scm != null;
 
             if (result

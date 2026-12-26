@@ -38,6 +38,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.maven.api.plugin.testing.MojoExtension.getTestFile;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doAnswer;
@@ -67,6 +68,16 @@ class DependencyManagementReportTest extends AbstractProjectInfoTest {
         doAnswer(__ -> mavenSession.getRepositorySession()).when(pbr).getRepositorySession();
         when(mavenSession.getProjectBuildingRequest()).thenReturn(pbr);
         readMavenProjectModel(mavenProject, "dependency-management-plugin-config.xml");
+    }
+
+    @Test
+    @InjectMojo(goal = "dependency-management", pom = "dependency-management-plugin-config.xml")
+    void inheritedDependencyManagementIsSkippedOutsideTheExecutionRoot(DependencyManagementReport mojo)
+            throws Exception {
+        // the module's own POM has no <dependencyManagement>: it only inherits one
+        mavenProject.setOriginalModel(mavenProject.getModel().clone());
+        mavenProject.getOriginalModel().setDependencyManagement(null);
+        assertFalse(mojo.canGenerateReport());
     }
 
     /**
