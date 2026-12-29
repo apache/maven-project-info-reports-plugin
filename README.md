@@ -59,3 +59,5 @@ Open an issue or a pull request against `master`. Code style is enforced by Spot
 run `mvn spotless:apply` before pushing. The
 [Maven development guide](https://maven.apache.org/guides/development/guide-helping.html)
 covers the rest.
+
+See [AGENTS.md](AGENTS.md) for project-specific regression checks.
