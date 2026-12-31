@@ -37,7 +37,6 @@ import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.ProjectBuilder;
 import org.apache.maven.project.ProjectBuildingException;
 import org.apache.maven.project.ProjectBuildingRequest;
-import org.apache.maven.reporting.MavenReportException;
 import org.codehaus.plexus.i18n.I18N;
 import org.eclipse.aether.RepositorySystem;
 
@@ -46,7 +45,9 @@ import org.eclipse.aether.RepositorySystem;
  *
  * @author ltheussl
  * @since 2.2
+ * @deprecated merged into the {@code index} report ("About" page)
  */
+@Deprecated
 @Mojo(name = "modules")
 public class ModulesReport extends AbstractProjectInfoReport {
 
@@ -59,14 +60,17 @@ public class ModulesReport extends AbstractProjectInfoReport {
     // Public methods
     // ----------------------------------------------------------------------
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Never: the "About" page ({@code index} goal) renders this content.
+     *
+     * @deprecated merged into the {@code index} report; will be removed in the next major version
+     */
     @Override
-    public boolean canGenerateReport() throws MavenReportException {
-        boolean result = super.canGenerateReport();
-        if (result && skipEmptyReport) {
-            result = !isEmpty(getProject().getModel().getModules());
-        }
-
-        return result;
+    @Deprecated
+    public boolean canGenerateReport() {
+        return skipMergedIntoIndex();
     }
 
     @Override
@@ -243,7 +247,7 @@ public class ModulesReport extends AbstractProjectInfoReport {
          * @param project not null
          * @return could be null
          */
-        private static String getDistMgmntSiteUrl(MavenProject project) {
+        static String getDistMgmntSiteUrl(MavenProject project) {
             return getDistMgmntSiteUrl(project.getDistributionManagement());
         }
 
@@ -270,7 +274,7 @@ public class ModulesReport extends AbstractProjectInfoReport {
         }
 
         // adapted from DefaultSiteTool#appendMenuItem
-        private String getRelativeLink(String baseUrl, String href, String defaultHref) {
+        String getRelativeLink(String baseUrl, String href, String defaultHref) {
             String selectedHref = href;
 
             if (selectedHref == null) {

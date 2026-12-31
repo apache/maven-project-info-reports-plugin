@@ -57,7 +57,7 @@ public class CiManagementReport extends AbstractProjectInfoReport {
     public boolean canGenerateReport() throws MavenReportException {
         boolean result = super.canGenerateReport();
         if (result && skipEmptyReport) {
-            CiManagement cim = getProject().getModel().getCiManagement();
+            CiManagement cim = getDeclaringModel().getCiManagement();
             result = cim != null;
         }
 

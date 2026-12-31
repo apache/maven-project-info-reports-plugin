@@ -25,6 +25,7 @@ under the License.
   <packaging>maven-plugin</packaging>
   <name>dependency-info maven-plugin project info</name>
   <build>
+    <sourceDirectory>src/main/java</sourceDirectory>
     <plugins>
       <plugin>
         <artifactId>maven-project-info-reports-plugin</artifactId>

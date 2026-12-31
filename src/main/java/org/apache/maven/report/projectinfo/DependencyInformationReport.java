@@ -36,7 +36,9 @@ import org.eclipse.aether.RepositorySystem;
  *
  * @author <a href="mailto:simonetripodi@apache.org">Simone Tripodi</a>
  * @since 2.5
+ * @deprecated merged into the {@code index} report ("About" page)
  */
+@Deprecated
 @Mojo(name = "dependency-info")
 public final class DependencyInformationReport extends AbstractProjectInfoReport {
 
@@ -63,6 +65,19 @@ public final class DependencyInformationReport extends AbstractProjectInfoReport
     // ----------------------------------------------------------------------
     // Public methods
     // ----------------------------------------------------------------------
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Never: the "About" page ({@code index} goal) renders this content.
+     *
+     * @deprecated merged into the {@code index} report; will be removed in the next major version
+     */
+    @Override
+    @Deprecated
+    public boolean canGenerateReport() {
+        return skipMergedIntoIndex();
+    }
 
     /**
      * @deprecated use {@link #getOutputPath()} instead
@@ -102,7 +117,10 @@ public final class DependencyInformationReport extends AbstractProjectInfoReport
     // Private
     // ----------------------------------------------------------------------
 
-    private static final class DependencyInformationRenderer extends AbstractProjectInfoRenderer {
+    /**
+     * Renders the coordinate snippets; also used by the "About" page.
+     */
+    static final class DependencyInformationRenderer extends AbstractProjectInfoRenderer {
 
         private final String groupId;
 

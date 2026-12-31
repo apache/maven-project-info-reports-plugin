@@ -50,19 +50,19 @@ The plugin has the following goals. Each report goal can run inside `mvn site` o
 - [project-info-reports:ci-management](./ci-management-mojo.html) generates the CI Management report.
 - [project-info-reports:dependencies](./dependencies-mojo.html) generates the Dependencies report.
 - [project-info-reports:dependency-convergence](./dependency-convergence-mojo.html) generates the Dependency Convergence report for a single project or a reactor build.
-- [project-info-reports:dependency-info](./dependency-info-mojo.html) generates the Maven Coordinates report: snippets for declaring the project as a dependency in Maven, Ivy, Grape, Gradle, SBT and Leiningen; for a project with `maven-plugin` packaging, the plugin declaration.
+- [project-info-reports:dependency-info](./dependency-info-mojo.html) is deprecated: its Maven Coordinates are now a section of the About page.
 - [project-info-reports:dependency-management](./dependency-management-mojo.html) generates the Dependency Management report.
 - [project-info-reports:distribution-management](./distribution-management-mojo.html) generates the Distribution Management report.
 - [project-info-reports:help](./help-mojo.html) displays help information on the plugin.
-- [project-info-reports:index](./index-mojo.html) generates the About page of the project.
+- [project-info-reports:index](./index-mojo.html) generates the About page of the project: description, parent, modules, summary and Maven coordinates (snippets for declaring the project as a dependency in Maven, Ivy, Grape, Gradle, SBT and Leiningen; for a project with `maven-plugin` packaging, the plugin declaration). It is written to `index.html`, or to `about.html` when the site sources have their own index page.
 - [project-info-reports:issue-management](./issue-management-mojo.html) generates the Issue Management report.
 - [project-info-reports:licenses](./licenses-mojo.html) generates the Licenses report.
 - [project-info-reports:mailing-lists](./mailing-lists-mojo.html) generates the Mailing Lists report.
-- [project-info-reports:modules](./modules-mojo.html) generates the Project Modules report.
+- [project-info-reports:modules](./modules-mojo.html) is deprecated: the modules are now a section of the About page.
 - [project-info-reports:plugin-management](./plugin-management-mojo.html) generates the Plugin Management report.
 - [project-info-reports:plugins](./plugins-mojo.html) generates the Plugins report.
 - [project-info-reports:scm](./scm-mojo.html) generates the Source Code Management report.
-- [project-info-reports:summary](./summary-mojo.html) generates the Summary report.
+- [project-info-reports:summary](./summary-mojo.html) is deprecated: the summary is now a section of the About page.
 - [project-info-reports:team](./team-mojo.html) generates the Team report.
 
 <a id="Upcoming_Incompatibility_Notice"></a>

@@ -28,6 +28,7 @@ import com.meterware.httpunit.HttpUnitOptions;
 import org.apache.maven.artifact.DefaultArtifact;
 import org.apache.maven.artifact.handler.manager.ArtifactHandlerManager;
 import org.apache.maven.doxia.tools.SiteTool;
+import org.apache.maven.model.Model;
 import org.apache.maven.model.io.xpp3.MavenXpp3Reader;
 import org.apache.maven.project.MavenProject;
 import org.codehaus.plexus.i18n.I18N;
@@ -96,7 +97,9 @@ abstract class AbstractProjectInfoTest {
     protected void readMavenProjectModel(MavenProject project, String pom) throws IOException {
         MavenXpp3Reader pomReader = new MavenXpp3Reader();
         try (InputStream in = Files.newInputStream(getTestFile(pom).toPath())) {
-            project.setModel(pomReader.read(in));
+            Model model = pomReader.read(in);
+            project.setModel(model);
+            project.setOriginalModel(model);
         } catch (XmlPullParserException e) {
             throw new IOException(e);
         }

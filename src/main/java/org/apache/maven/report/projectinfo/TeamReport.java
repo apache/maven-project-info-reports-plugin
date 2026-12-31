@@ -110,8 +110,8 @@ public class TeamReport extends AbstractProjectInfoReport {
     public boolean canGenerateReport() throws MavenReportException {
         boolean result = super.canGenerateReport();
         if (result && skipEmptyReport) {
-            result = !isEmpty(getProject().getModel().getDevelopers())
-                    || !isEmpty(getProject().getModel().getContributors());
+            result = !isEmpty(getDeclaringModel().getDevelopers())
+                    || !isEmpty(getDeclaringModel().getContributors());
         }
 
         return result;

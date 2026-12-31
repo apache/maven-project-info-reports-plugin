@@ -58,7 +58,7 @@ public class MailingListsReport extends AbstractProjectInfoReport {
     public boolean canGenerateReport() throws MavenReportException {
         boolean result = super.canGenerateReport();
         if (result && skipEmptyReport) {
-            result = !isEmpty(getProject().getModel().getMailingLists());
+            result = !isEmpty(getDeclaringModel().getMailingLists());
         }
 
         return result;

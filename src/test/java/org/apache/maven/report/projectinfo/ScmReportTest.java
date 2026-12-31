@@ -33,6 +33,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.maven.api.plugin.testing.MojoExtension.getTestFile;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -87,6 +88,19 @@ class ScmReportTest extends AbstractProjectInfoTest {
         assertEquals(getString("report.scm.webaccess.nourl"), textBlocks[4].getText());
         assertEquals(getString("report.scm.accessbehindfirewall.title"), textBlocks[5].getText());
         assertEquals(getString("report.scm.accessbehindfirewall.general.intro"), textBlocks[6].getText());
+    }
+
+    @Test
+    @InjectMojo(goal = "scm", pom = "scm-plugin-config.xml")
+    void inheritedScmIsSkippedOutsideTheExecutionRoot(ScmReport mojo) throws Exception {
+        readMavenProjectModel(mavenProject, "scm-plugin-config.xml");
+        // the module's own POM has no <scm>: it only inherits one
+        mavenProject.setOriginalModel(mavenProject.getModel().clone());
+        mavenProject.getOriginalModel().setScm(null);
+        assertFalse(mojo.canGenerateReport());
+
+        mavenProject.setExecutionRoot(true);
+        assertTrue(mojo.canGenerateReport());
     }
 
     /**

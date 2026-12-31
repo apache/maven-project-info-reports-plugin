@@ -20,5 +20,5 @@
 File indexPage = new File(basedir, 'target/reports/index.html')
 assert !indexPage.text.contains('sitePublishLocation')
 
-File modulesPage = new File(basedir, 'target/reports/modules.html')
-assert !modulesPage.text.contains('sitePublishLocation')
+// the deprecated modules goal still runs, but the modules are on the "About" page only
+assert !new File(basedir, 'target/reports/modules.html').exists()

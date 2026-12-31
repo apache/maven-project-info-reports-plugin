@@ -53,7 +53,7 @@ public class DistributionManagementReport extends AbstractProjectInfoReport {
     public boolean canGenerateReport() throws MavenReportException {
         boolean result = super.canGenerateReport();
         if (result && skipEmptyReport) {
-            result = getProject().getDistributionManagement() != null;
+            result = getDeclaringModel().getDistributionManagement() != null;
         }
 
         return result;
